@@ -44,6 +44,19 @@ const server = http.createServer((req, res) => {
   } else if (path === '/sub') {
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end(buildSub());
+  } else if (path === '/whoami') {
+    // Server-side exit check: reports this service's public IP / city.
+    http.get('http://ip-api.com/json/', (r) => {
+      let d = '';
+      r.on('data', (c) => { d += c; });
+      r.on('end', () => {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(d);
+      });
+    }).on('error', (e) => {
+      res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('whoami failed: ' + e.message);
+    });
   } else {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('not found');
